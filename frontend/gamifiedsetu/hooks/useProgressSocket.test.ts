@@ -110,6 +110,18 @@ describe("useProgressSocket", () => {
     expect(FakeWebSocket.instances).toHaveLength(3);
   });
 
+  it("retries if getting the URL fails, instead of giving up", async () => {
+    vi.mocked(buildUrl).mockRejectedValueOnce(new Error("token failed"));
+    const { result } = renderHook(() => useProgressSocket(buildUrl));
+    await advance();
+
+    expect(result.current.status).toBe("closed");
+    expect(FakeWebSocket.instances).toHaveLength(0);
+
+    await advance(1000);
+    expect(FakeWebSocket.instances).toHaveLength(1);
+  });
+
   it("closes the socket when the page goes away and never reconnects", async () => {
     const { unmount } = renderHook(() => useProgressSocket(buildUrl));
     await advance();

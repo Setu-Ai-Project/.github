@@ -25,9 +25,26 @@ export function useProgressSocket(buildUrl: (() => Promise<string | null>) | nul
     let retryMs = 1000;
     let stopped = false; // true after cleanup: never reconnect
 
+    // Waits a growing delay (1s, 2s, 4s ... 30s), then tries to connect again.
+    function scheduleRetry() {
+      setStatus("closed");
+      retryTimer = setTimeout(() => {
+        setStatus("connecting");
+        void connect();
+      }, retryMs);
+      retryMs = Math.min(retryMs * 2, MAX_RETRY_MS);
+    }
+
     async function connect() {
       // Ask for the URL each time, so every reconnect uses a fresh token.
-      const url = await getUrl();
+      let url: string | null;
+      try {
+        url = await getUrl();
+      } catch {
+        // Getting the token failed (e.g. a network hiccup): treat it like a drop.
+        if (!stopped) scheduleRetry();
+        return;
+      }
       if (stopped) return;
       if (!url) {
         setStatus("closed");
@@ -50,17 +67,12 @@ export function useProgressSocket(buildUrl: (() => Promise<string | null>) | nul
         setMessageCount((count) => count + 1);
       };
 
-      // onclose: dropped or refused. Try again after a growing delay: 1s, 2s, 4s ... 30s.
+      // onclose: dropped or refused. Try again after a growing delay.
       // (Browsers fire onclose after onerror, so onclose alone is enough.)
       socket.onclose = () => {
         if (pingTimer) clearInterval(pingTimer);
         if (stopped) return;
-        setStatus("closed");
-        retryTimer = setTimeout(() => {
-          setStatus("connecting");
-          void connect();
-        }, retryMs);
-        retryMs = Math.min(retryMs * 2, MAX_RETRY_MS);
+        scheduleRetry();
       };
     }
 
