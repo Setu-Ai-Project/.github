@@ -6,7 +6,9 @@ import { useEffect, useState } from "react";
 
 import DevSimulator from "@/app/components/progress/DevSimulator";
 import ProgressDashboard from "@/app/components/progress/ProgressDashboard";
-import { useProgressPolling } from "@/hooks/useProgressPolling";
+import UnlockCelebration from "@/app/components/progress/UnlockCelebration";
+import { useLiveProgress } from "@/hooks/useLiveProgress";
+import { useUnlockDetector } from "@/hooks/useUnlockDetector";
 
 const LEVELS = [
   {
@@ -90,7 +92,8 @@ const LEVELS = [
 
 export default function Dashboard() {
   const [userName, setUserName] = useState("Learner");
-  const { data: progress, loading: progressLoading, error: progressError } = useProgressPolling();
+  const { data: progress, loading: progressLoading, error: progressError } = useLiveProgress();
+  const { current: celebration, dismiss: dismissCelebration } = useUnlockDetector(progress);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -340,6 +343,7 @@ export default function Dashboard() {
         </section>
 
         <DevSimulator />
+        <UnlockCelebration celebration={celebration} onDismiss={dismissCelebration} />
       </main>
     </div>
   );

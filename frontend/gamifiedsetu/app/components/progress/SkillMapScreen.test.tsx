@@ -4,12 +4,11 @@ import userEvent from "@testing-library/user-event";
 import { useRouter } from "next/navigation";
 
 import { getMockProgress } from "@/api/mockProgress";
-import { useProgressPolling } from "@/hooks/useProgressPolling";
+import { useLiveProgress } from "@/hooks/useLiveProgress";
 import SkillMapScreen from "./SkillMapScreen";
 
-vi.mock("@/hooks/useProgressPolling", () => ({
-  useProgressPolling: vi.fn(),
-  DEFAULT_POLL_MS: 5000,
+vi.mock("@/hooks/useLiveProgress", () => ({
+  useLiveProgress: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -20,7 +19,7 @@ vi.mock("@/app/components/progress/DevSimulator", () => ({
   default: () => null,
 }));
 
-const mockedUseProgressPolling = vi.mocked(useProgressPolling);
+const mockedUseLiveProgress = vi.mocked(useLiveProgress);
 const mockedUseRouter = vi.mocked(useRouter);
 
 describe("SkillMapScreen", () => {
@@ -34,10 +33,11 @@ describe("SkillMapScreen", () => {
   });
 
   it("shows loading status message when loading with no data", () => {
-    mockedUseProgressPolling.mockReturnValue({
+    mockedUseLiveProgress.mockReturnValue({
       data: null,
       error: null,
       loading: true,
+      mode: "polling",
     });
 
     render(<SkillMapScreen />);
@@ -50,10 +50,11 @@ describe("SkillMapScreen", () => {
 
   it("shows error alert with retry button when error occurs with no data, and retrying increments refreshKey", async () => {
     const user = userEvent.setup();
-    mockedUseProgressPolling.mockReturnValue({
+    mockedUseLiveProgress.mockReturnValue({
       data: null,
       error: new Error("Failed to load"),
       loading: false,
+      mode: "polling",
     });
 
     render(<SkillMapScreen />);
@@ -66,16 +67,17 @@ describe("SkillMapScreen", () => {
     const tryAgainButton = screen.getByRole("button", { name: "Try again" });
     await user.click(tryAgainButton);
 
-    expect(mockedUseProgressPolling).toHaveBeenLastCalledWith(5000, 1);
+    expect(mockedUseLiveProgress).toHaveBeenLastCalledWith(1);
   });
 
   it("renders the skill map with headings and routes to module on skill click", async () => {
     const user = userEvent.setup();
     const snapshot = getMockProgress();
-    mockedUseProgressPolling.mockReturnValue({
+    mockedUseLiveProgress.mockReturnValue({
       data: snapshot,
       error: null,
       loading: false,
+      mode: "polling",
     });
 
     render(<SkillMapScreen />);
@@ -97,10 +99,11 @@ describe("SkillMapScreen", () => {
 
   it("renders both the map and the warning notice when error occurs with existing data", () => {
     const snapshot = getMockProgress();
-    mockedUseProgressPolling.mockReturnValue({
+    mockedUseLiveProgress.mockReturnValue({
       data: snapshot,
       error: new Error("Network down"),
       loading: false,
+      mode: "polling",
     });
 
     render(<SkillMapScreen />);

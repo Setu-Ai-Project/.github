@@ -6,13 +6,16 @@ import { useState } from "react";
 
 import DevSimulator from "@/app/components/progress/DevSimulator";
 import SkillMap from "@/app/components/progress/SkillMap";
-import { DEFAULT_POLL_MS, useProgressPolling } from "@/hooks/useProgressPolling";
+import UnlockCelebration from "@/app/components/progress/UnlockCelebration";
+import { useLiveProgress } from "@/hooks/useLiveProgress";
+import { useUnlockDetector } from "@/hooks/useUnlockDetector";
 import type { Skill } from "@/types/progress";
 
 export default function SkillMapScreen() {
   const router = useRouter();
   const [refreshKey, setRefreshKey] = useState(0);
-  const { data, error, loading } = useProgressPolling(DEFAULT_POLL_MS, refreshKey);
+  const { data, error, loading } = useLiveProgress(refreshKey);
+  const { current, dismiss } = useUnlockDetector(data);
 
   function handleSelectSkill(skill: Skill) {
     router.push(`/module/${skill.moduleId}`);
@@ -77,6 +80,8 @@ export default function SkillMapScreen() {
           <DevSimulator />
         </div>
       </div>
+
+      <UnlockCelebration celebration={current} onDismiss={dismiss} />
     </main>
   );
 }
