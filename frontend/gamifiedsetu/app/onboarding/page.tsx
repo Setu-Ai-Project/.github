@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import SetuLogo from "@/app/components/common/SetuLogo";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -58,11 +59,8 @@ export default function Onboarding() {
       {/* top bar: mini wordmark + skip */}
       <header className="relative z-10 flex w-full max-w-md items-center justify-between">
         <span className="flex items-center gap-2">
-          <Image
-            src="/setuai-logo.webp"
-            alt="SetuAI logo"
-            width={32}
-            height={32}
+          <SetuLogo
+            size={32}
             className="h-8 w-8 rounded-xl border-[3px] border-ink"
           />
           <span className="font-display text-[16px] font-black">SetuAI</span>

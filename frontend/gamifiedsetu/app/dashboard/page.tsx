@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import SetuLogo from "@/app/components/common/SetuLogo";
 
 import DevSimulator from "@/app/components/progress/DevSimulator";
 import ProgressDashboard from "@/app/components/progress/ProgressDashboard";
@@ -110,11 +111,8 @@ export default function Dashboard() {
       {/* Top Navbar */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b-4 border-ink bg-white px-4 py-3 sm:px-8">
         <div className="flex items-center gap-3">
-          <Image
-            src="/setuai-logo.webp"
-            alt="SetuAI logo"
-            width={40}
-            height={40}
+          <SetuLogo
+            size={40}
             className="h-10 w-10 rounded-xl border-[3px] border-ink shadow-[2px_2px_0_#172A32]"
           />
           <div>

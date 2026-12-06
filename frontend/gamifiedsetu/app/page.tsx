@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import SetuLogo from "@/app/components/common/SetuLogo";
 
 type Mode = "signup" | "login";
 
@@ -102,11 +102,8 @@ export default function Home() {
       {/* Header logo & wordmark */}
       <header className="relative z-10 flex flex-col items-center gap-3 text-center">
         <div className="flex items-center gap-3">
-          <Image
-            src="/setuai-logo.webp"
-            alt="SetuAI logo"
-            width={48}
-            height={48}
+          <SetuLogo
+            size={48}
             priority
             className="h-12 w-12 rounded-2xl border-4 border-ink shadow-[4px_4px_0_#172A32]"
           />
