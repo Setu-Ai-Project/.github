@@ -1,11 +1,12 @@
 """AI Research API endpoints exposing AI capabilities to Frontend and Services."""
 
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, status
-from pydantic import BaseModel
+from fastapi import APIRouter
+from pydantic import BaseModel, Field
 
 from services.ai_research_service import (
     check_content_safety,
+    classify_prompt_feedback,
     detect_mistakes,
     get_ai_research_status,
 )
@@ -37,6 +38,23 @@ class MistakeItem(BaseModel):
 class CheckMistakesResponse(BaseModel):
     mistakes: List[MistakeItem]
     count: int
+
+
+class FeedbackRequest(BaseModel):
+    prompt: str
+    score: float = Field(default=0.5, ge=0.0, le=1.0)
+    target_description: Optional[str] = None
+
+
+class FeedbackCategory(BaseModel):
+    id: str
+    label: str
+    tip: str
+
+
+class FeedbackResponse(BaseModel):
+    ok: bool
+    categories: List[FeedbackCategory]
 
 
 @router.get("/status", summary="Check loaded AI Research models and engines")
@@ -74,3 +92,19 @@ def check_for_mistakes(payload: CheckMistakesRequest) -> CheckMistakesResponse:
         for m in mistakes
     ]
     return CheckMistakesResponse(mistakes=items, count=len(items))
+
+
+@router.post(
+    "/feedback",
+    response_model=FeedbackResponse,
+    summary="Classify learner prompt gaps into actionable tips (AI Research Step 3)",
+)
+def classify_feedback_endpoint(payload: FeedbackRequest) -> FeedbackResponse:
+    """Returns structured prompt improvement tips using AI Research feedback classifier."""
+    result = classify_prompt_feedback(
+        prompt=payload.prompt,
+        score=payload.score,
+        target_description=payload.target_description,
+    )
+    categories = [FeedbackCategory(**c) for c in result.get("categories", [])]
+    return FeedbackResponse(ok=bool(result.get("ok")), categories=categories)

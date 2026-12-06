@@ -1,5 +1,5 @@
 import type { Doubt } from "@/types/doubt";
-import { shouldUseMock } from "./mockHelpers";
+import { getApiBaseUrl, shouldUseMock } from "./mockHelpers";
 import {
   mockCreateDoubt,
   mockListDoubts,
@@ -15,7 +15,7 @@ export async function listDoubts(): Promise<Doubt[]> {
     return mockListDoubts();
   }
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/doubts`, {
+  const res = await fetch(`${getApiBaseUrl()}/api/doubts`, {
     method: "GET",
   });
 
@@ -34,7 +34,7 @@ export async function createDoubt(
     return mockCreateDoubt(question, learnerName);
   }
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/doubts`, {
+  const res = await fetch(`${getApiBaseUrl()}/api/doubts`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ question, learnerName }),
@@ -57,7 +57,7 @@ export async function replyToDoubt(
   }
 
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/doubts/${id}/reply`,
+    `${getApiBaseUrl()}/api/doubts/${id}/reply`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },

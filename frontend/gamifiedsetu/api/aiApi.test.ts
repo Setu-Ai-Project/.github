@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { checkBugMistakes, checkContentModeration } from "./aiApi";
+import { checkBugMistakes, checkContentModeration, getPromptFeedback } from "./aiApi";
 
 describe("aiApi", () => {
   beforeEach(() => {
@@ -28,5 +28,12 @@ describe("aiApi", () => {
     const result = await checkContentModeration("how to build a bomb");
     expect(result.isSafe).toBe(false);
     expect(result.reason).toContain("friendly and safe");
+  });
+
+  it("returns prompt feedback categories for short prompts", async () => {
+    const result = await getPromptFeedback("draw a cat", 0.4);
+    expect(result.ok).toBe(true);
+    expect(result.categories.length).toBeGreaterThanOrEqual(1);
+    expect(result.categories[0].tip).toBeTruthy();
   });
 });

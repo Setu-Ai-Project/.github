@@ -6,6 +6,7 @@ import type {
   QuizQuestion,
 } from "@/types/learning";
 
+import { getApiBaseUrl, shouldUseMock } from "./mockHelpers";
 import {
   mockCheckAnswer,
   mockGetChallenge,
@@ -13,25 +14,13 @@ import {
   mockGetQuiz,
 } from "./mockLearning";
 
-// Decide whether to use mock data or the real backend.
-function shouldUseMock(): boolean {
-  return (
-    process.env.NEXT_PUBLIC_USE_MOCK === "true" ||
-    !process.env.NEXT_PUBLIC_API_URL
-  );
-}
-
 // Makes requests to the backend and handles failed responses.
 async function requestJson(
   path: string,
   errorMessage: string,
   init?: RequestInit
 ): Promise<unknown> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-
-  if (!apiUrl) {
-    throw new Error("NEXT_PUBLIC_API_URL is not configured");
-  }
+  const apiUrl = getApiBaseUrl();
 
   const response = await fetch(`${apiUrl}${path}`, init);
 

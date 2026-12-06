@@ -1,6 +1,6 @@
 import type { ProgressSnapshot, Skill, SkillStatus } from "@/types/progress";
 import { levelProgress } from "@/utils/levels";
-import { shouldUseMock } from "./mockHelpers";
+import { getApiBaseUrl, shouldUseMock } from "./mockHelpers";
 import { mockFetchProgress } from "./mockProgress";
 
 // The only file in Step 5 that talks to the backend.
@@ -55,7 +55,7 @@ export async function fetchProgress(
   if (shouldUseMock()) return mockFetchProgress();
 
   const token = getToken ? await getToken() : null;
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/progress/me`, {
+  const res = await fetch(`${getApiBaseUrl()}/progress/me`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
 

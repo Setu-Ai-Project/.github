@@ -46,3 +46,13 @@ def test_bug_trigger_check_endpoint():
     assert len(data) >= 1
     assert "explanation" in data[0]
     assert "fix_hint" in data[0]
+
+
+def test_ai_feedback_endpoint():
+    response = client.post("/ai/feedback", json={"prompt": "draw a dog", "score": 0.4})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["ok"] is True
+    assert len(data["categories"]) >= 1
+    assert "label" in data["categories"][0]
+    assert "tip" in data["categories"][0]

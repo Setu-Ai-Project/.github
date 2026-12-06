@@ -1,7 +1,8 @@
 import type { SubmissionResult } from "@/types/submission";
+import { getApiBaseUrl, shouldUseMock } from "./mockHelpers";
 import { mockSubmit } from "./mockSubmission";
 
-// Falls back to mock if NEXT_PUBLIC_API_URL is unset.
+// Falls back to mock if NEXT_PUBLIC_API_URL is unset and NEXT_PUBLIC_USE_MOCK is not "false".
 export const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true";
 
 export async function submitAnswer(
@@ -9,11 +10,11 @@ export async function submitAnswer(
   answer: string,
   token?: string
 ): Promise<SubmissionResult> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (USE_MOCK || !apiUrl) {
+  if (shouldUseMock()) {
     return mockSubmit(answer);
   }
 
+  const apiUrl = getApiBaseUrl();
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   };
