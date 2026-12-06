@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuth } from "@clerk/nextjs";
+import { useSafeAuth } from "./useSafeAuth";
 
 import { fetchProgress } from "@/api/progressApi";
 import type { ProgressSnapshot } from "@/types/progress";
@@ -14,7 +14,7 @@ export const DEFAULT_POLL_MS = Number(process.env.NEXT_PUBLIC_POLL_INTERVAL_MS) 
 // WebSocket use this).
 export function useProgressPolling(intervalMs: number = DEFAULT_POLL_MS, refreshKey = 0) {
   // getToken is stable (Clerk wraps it in useCallback), so it is safe in the deps below.
-  const { getToken } = useAuth();
+  const { getToken } = useSafeAuth();
   const [data, setData] = useState<ProgressSnapshot | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [loading, setLoading] = useState(true);

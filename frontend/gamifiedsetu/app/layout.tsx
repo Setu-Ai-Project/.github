@@ -6,6 +6,7 @@ import {
   Show,
   UserButton,
 } from "@clerk/nextjs";
+import { hasValidClerkEnv } from "@/utils/clerkConfig";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -53,14 +54,15 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <ClerkProvider>
-      <html
-        lang="en"
-        className={`${geistSans.variable} ${geistMono.variable} ${playerSans.variable} h-full antialiased`}
-      >
-        <body className="min-h-full flex flex-col">
-          {/* Header */}
+  const clerkEnabled = hasValidClerkEnv();
+
+  const bodyContent = (
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${playerSans.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col">
+        {clerkEnabled && (
           <header className="flex items-center justify-end gap-4 p-4">
             <Show when="signed-in">
               <span className="font-display text-[16px] font-bold text-ink">
@@ -70,10 +72,16 @@ export default function RootLayout({
               <UserButton />
             </Show>
           </header>
+        )}
 
-          {children}
-        </body>
-      </html>
-    </ClerkProvider>
+        {children}
+      </body>
+    </html>
   );
+
+  if (!clerkEnabled) {
+    return bodyContent;
+  }
+
+  return <ClerkProvider>{bodyContent}</ClerkProvider>;
 }

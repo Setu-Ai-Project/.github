@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { useAuth } from "@clerk/nextjs";
+import { useSafeAuth } from "./useSafeAuth";
 
 import { shouldUseMock } from "@/api/mockHelpers";
 import { DEFAULT_POLL_MS, useProgressPolling } from "./useProgressPolling";
@@ -17,7 +17,7 @@ const SLOW_POLL_MS = 30000; // safety net while the socket is open
 // Changing `refreshKey` fetches again straight away (e.g. after a DEV ONLY action).
 export function useLiveProgress(refreshKey = 0) {
   const wsBase = process.env.NEXT_PUBLIC_WS_URL;
-  const { getToken, isSignedIn } = useAuth();
+  const { getToken, isSignedIn } = useSafeAuth();
 
   // Builds the socket URL with a fresh login token (called on every reconnect).
   const buildUrl = useCallback(async () => {
