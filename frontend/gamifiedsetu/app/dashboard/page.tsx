@@ -20,7 +20,7 @@ const LEVELS = [
     xp: 50,
     badge: "AI Explorer",
     iconColor: "bg-tealpop",
-    route: "/dev/submission",
+    route: "/learn/1",
   },
   {
     id: 2,
@@ -31,7 +31,7 @@ const LEVELS = [
     xp: 50,
     badge: "Prompt Architect",
     iconColor: "bg-coral",
-    route: "/dev/submission",
+    route: "/learn/2",
   },
   {
     id: 3,
@@ -327,6 +327,12 @@ export default function Dashboard() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Link
+              href="/dev/bug-test"
+              className="rounded-xl border-2 border-ink bg-coral/20 px-4 py-2 font-display text-xs font-black shadow-[2px_2px_0_#172A32] hover:bg-coral/40"
+            >
+              Bug &amp; AI Coach Lab
+            </Link>
             <Link
               href="/dev/learner-doubts-test"
               className="rounded-xl border-2 border-ink bg-cream px-4 py-2 font-display text-xs font-black shadow-[2px_2px_0_#172A32] hover:bg-tealpop"
