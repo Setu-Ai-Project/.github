@@ -1,25 +1,123 @@
-
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
-    "airesearch": {
-      "root": "Ai Research",
-      "runtime": "python"
-    },
-    "backend": {
-      "root": "backend",
-      "framework": "fastapi"
-    },
     "gamifiedsetu": {
       "root": "frontend/gamifiedsetu",
       "framework": "nextjs"
+    },
+    "backend": {
+      "root": "backend",
+      "framework": "fastapi",
+      "entrypoint": "main:app"
     }
   },
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/health",
       "destination": {
         "service": "backend"
+      }
+    },
+    {
+      "source": "/docs",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/redoc",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/openapi.json",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/me",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/complete-challenge",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/api/:path*",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/ai/:path*",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/bug-triggers/:path*",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/byte-facts/:path*",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/modules/:path*",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/progress/:path*",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/spark-terms/:path*",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/sub-modules/:path*",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/submissions/:path*",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/users/:path*",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/ws/:path*",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "gamifiedsetu"
       }
     }
   ]

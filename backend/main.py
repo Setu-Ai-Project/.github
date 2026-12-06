@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
@@ -52,10 +53,16 @@ def get_cors_origins() -> list[str]:
         return origins
 
 
+logger = logging.getLogger(__name__)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Automatically create tables if they do not exist
-    SQLModel.metadata.create_all(engine)
+    # Automatically create tables if they do not exist; don't crash serverless boot if DB isn't reachable yet
+    try:
+        SQLModel.metadata.create_all(engine)
+    except Exception as exc:
+        logger.warning("Skipping startup table creation (database unavailable): %s", exc)
     manager.loop = asyncio.get_running_loop()
     yield
 
