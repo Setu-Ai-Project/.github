@@ -1,5 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
 // Login / sign-up pages. Logged-in users are sent past these to the app.
 const isAuthPage = createRouteMatcher(["/", "/sign-in(.*)", "/sign-up(.*)"]);
@@ -15,7 +15,7 @@ const isPublicPage = createRouteMatcher([
   "/__clerk(.*)", // Clerk's own proxy path
 ]);
 
-export default clerkMiddleware(async (auth, req) => {
+const clerkHandler = clerkMiddleware(async (auth, req) => {
   const { userId } = await auth();
 
   if (userId && isAuthPage(req)) {
@@ -26,6 +26,18 @@ export default clerkMiddleware(async (auth, req) => {
     return NextResponse.redirect(new URL("/", req.url));
   }
 });
+
+export default function proxy(req: NextRequest, event: NextFetchEvent) {
+  // Prevent 500 MIDDLEWARE_INVOCATION_FAILED on Vercel when Clerk keys are not configured yet.
+  if (
+    !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ||
+    !process.env.CLERK_SECRET_KEY
+  ) {
+    return NextResponse.next();
+  }
+
+  return clerkHandler(req, event);
+}
 
 export const config = {
   matcher: [

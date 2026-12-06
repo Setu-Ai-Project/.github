@@ -3,20 +3,12 @@
   "services": {
     "gamifiedsetu": {
       "root": "frontend/gamifiedsetu",
-      "framework": "nextjs",
-      "bindings": [
-        {
-          "type": "service",
-          "service": "backend",
-          "format": "url",
-          "env": "BACKEND_URL"
-        }
-      ]
+      "framework": "nextjs"
     },
     "backend": {
       "root": "backend",
       "framework": "fastapi",
-      "entrypoint": "main:app"
+      "entrypoint": "main.py"
     }
   },
   "rewrites": [
@@ -57,67 +49,73 @@
       }
     },
     {
-      "source": "/api/:path*",
+      "source": "/api/(.*)",
       "destination": {
         "service": "backend"
       }
     },
     {
-      "source": "/ai/:path*",
+      "source": "/ai/(.*)",
       "destination": {
         "service": "backend"
       }
     },
     {
-      "source": "/bug-triggers/:path*",
+      "source": "/bug-triggers/(.*)",
       "destination": {
         "service": "backend"
       }
     },
     {
-      "source": "/byte-facts/:path*",
+      "source": "/byte-facts/(.*)",
       "destination": {
         "service": "backend"
       }
     },
     {
-      "source": "/modules/:path*",
+      "source": "/modules/(.*)",
       "destination": {
         "service": "backend"
       }
     },
     {
-      "source": "/progress/:path*",
+      "source": "/progress/(.*)",
       "destination": {
         "service": "backend"
       }
     },
     {
-      "source": "/spark-terms/:path*",
+      "source": "/spark-terms/(.*)",
       "destination": {
         "service": "backend"
       }
     },
     {
-      "source": "/sub-modules/:path*",
+      "source": "/sub-modules/(.*)",
       "destination": {
         "service": "backend"
       }
     },
     {
-      "source": "/submissions/:path*",
+      "source": "/submissions",
       "destination": {
         "service": "backend"
       }
     },
     {
-      "source": "/users/:path*",
+      "source": "/submissions/(.*)",
       "destination": {
         "service": "backend"
       }
     },
     {
-      "source": "/ws/:path*",
+      "source": "/users/(.*)",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/ws/(.*)",
       "destination": {
         "service": "backend"
       }
