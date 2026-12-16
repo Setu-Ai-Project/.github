@@ -12,3 +12,6 @@ pyjwt[crypto]>=2.8.0
 clerk-backend-api>=7.0.0
 Pillow
 cloudinary
+anthropic
+python-multipart
+pydantic-settings
