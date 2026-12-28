@@ -7,11 +7,11 @@ import {
 } from "./mockDoubtApi";
 
 // When true, uses client-side localStorage simulation.
-// When false, connects to the real backend via process.env.NEXT_PUBLIC_API_URL.
+// When false, connects to the real backend via getApiBaseUrl().
 export const USE_MOCK = shouldUseMock();
 
 export async function listDoubts(): Promise<Doubt[]> {
-  if (USE_MOCK) {
+  if (shouldUseMock()) {
     return mockListDoubts();
   }
 
@@ -30,7 +30,7 @@ export async function createDoubt(
   question: string,
   learnerName: string
 ): Promise<Doubt> {
-  if (USE_MOCK) {
+  if (shouldUseMock()) {
     return mockCreateDoubt(question, learnerName);
   }
 
@@ -41,7 +41,8 @@ export async function createDoubt(
   });
 
   if (!res.ok) {
-    throw new Error("Could not send doubt");
+    const err = await res.json().catch(() => null);
+    throw new Error(err?.detail || "Could not send doubt");
   }
 
   return res.json();
@@ -52,7 +53,7 @@ export async function replyToDoubt(
   text: string,
   mentorName: string
 ): Promise<Doubt> {
-  if (USE_MOCK) {
+  if (shouldUseMock()) {
     return mockReplyToDoubt(id, text, mentorName);
   }
 
@@ -66,7 +67,8 @@ export async function replyToDoubt(
   );
 
   if (!res.ok) {
-    throw new Error("Could not send reply");
+    const err = await res.json().catch(() => null);
+    throw new Error(err?.detail || "Could not send reply");
   }
 
   return res.json();

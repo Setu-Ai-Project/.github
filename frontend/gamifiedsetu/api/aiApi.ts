@@ -171,3 +171,63 @@ export async function getPromptFeedback(
     return mockPromptFeedback(prompt);
   }
 }
+
+export interface EvaluationResult {
+  submission_id: number;
+  status: "passed" | "needs_revision";
+  similarity_score: number;
+  categories: string[];
+  feedback_text: string;
+}
+
+export async function evaluatePrompt(
+  prompt: string,
+  submissionId: number = 0
+): Promise<EvaluationResult> {
+  const words = prompt.trim().split(/\s+/).filter(Boolean);
+  const mockEval = (): EvaluationResult => {
+    const hasStyle = /(watercolor|watercolour|cartoon|pixel|photo|3d|neon|sketch|painting)/i.test(
+      prompt
+    );
+    const hasEnoughDetail = words.length >= 8 && hasStyle;
+    const score = hasEnoughDetail ? 0.88 : words.length >= 5 ? 0.68 : 0.3;
+    return {
+      submission_id: submissionId,
+      status: score >= 0.85 ? "passed" : "needs_revision",
+      similarity_score: score,
+      categories: hasEnoughDetail
+        ? []
+        : hasStyle
+        ? ["missing_details", "poor_specificity"]
+        : ["missing_style_information", "poor_specificity"],
+      feedback_text: hasEnoughDetail
+        ? "Awesome prompt! You included rich subject details and a clear artistic style."
+        : "Try naming exact colors, background details, and an art style like watercolor, cartoon, or pixel art.",
+    };
+  };
+
+  if (shouldUseMock()) {
+    return mockEval();
+  }
+
+  const apiUrl = getApiBaseUrl();
+
+  try {
+    const res = await fetch(`${apiUrl}/ai/evaluate-json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt,
+        submission_id: submissionId,
+      }),
+    });
+
+    if (!res.ok) {
+      return mockEval();
+    }
+
+    return res.json();
+  } catch {
+    return mockEval();
+  }
+}

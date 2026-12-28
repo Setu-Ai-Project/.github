@@ -4,7 +4,7 @@ import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlmodel import SQLModel
+from sqlmodel import Session, SQLModel
 
 from database import engine
 from realtime.manager import manager
@@ -22,6 +22,7 @@ from models.badge import Badge  # noqa: F401 - registers table with SQLModel met
 from models.user_badge import UserBadge  # noqa: F401 - registers table with SQLModel metadata
 from models.certificate import Certificate  # noqa: F401 - registers table with SQLModel metadata
 from models.submission import Submission  # noqa: F401 - registers table with SQLModel metadata
+from models.doubt import Doubt  # noqa: F401 - registers table with SQLModel metadata
 from routes import (
     user_router,
     module_router,
@@ -35,6 +36,8 @@ from routes import (
     submission_router,
     me_router,
     ai_router,
+    ai_evaluate_router,
+    doubts_router,
 )
 
 
@@ -58,11 +61,15 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Automatically create tables if they do not exist; don't crash serverless boot if DB isn't reachable yet
+    # Automatically create tables if they do not exist and seed defaults on empty DB
     try:
         SQLModel.metadata.create_all(engine)
+        from scripts.auto_seed import seed_if_empty
+
+        with Session(engine) as session:
+            seed_if_empty(session)
     except Exception as exc:
-        logger.warning("Skipping startup table creation (database unavailable): %s", exc)
+        logger.warning("Skipping startup table creation/seeding (database unavailable): %s", exc)
     manager.loop = asyncio.get_running_loop()
     yield
 
@@ -91,6 +98,8 @@ app.include_router(byte_fact_router)
 app.include_router(challenge_router)
 app.include_router(submission_router)
 app.include_router(ai_router)
+app.include_router(ai_evaluate_router)
+app.include_router(doubts_router)
 app.include_router(ws_router)
 
 

@@ -21,7 +21,7 @@ const LEVELS = [
     xp: 50,
     badge: "AI Explorer",
     iconColor: "bg-tealpop",
-    route: "/learn/1",
+    route: "/levels/1",
   },
   {
     id: 2,
@@ -32,7 +32,7 @@ const LEVELS = [
     xp: 50,
     badge: "Prompt Architect",
     iconColor: "bg-coral",
-    route: "/learn/2",
+    route: "/levels/2",
   },
   {
     id: 3,
@@ -43,7 +43,7 @@ const LEVELS = [
     xp: 50,
     badge: "Ethical Builder",
     iconColor: "bg-cream",
-    route: "/dev/learner-doubts-test",
+    route: "/dev/mentor",
   },
   {
     id: 4,
@@ -76,7 +76,7 @@ const LEVELS = [
     xp: 100,
     badge: "AI Founder",
     iconColor: "bg-white",
-    route: "#",
+    route: "/levels/6",
   },
   {
     id: 7,

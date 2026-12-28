@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { checkBugMistakes, checkContentModeration, getPromptFeedback } from "./aiApi";
+import { checkBugMistakes, checkContentModeration, evaluatePrompt, getPromptFeedback } from "./aiApi";
 
 describe("aiApi", () => {
   beforeEach(() => {
@@ -35,5 +35,11 @@ describe("aiApi", () => {
     expect(result.ok).toBe(true);
     expect(result.categories.length).toBeGreaterThanOrEqual(1);
     expect(result.categories[0].tip).toBeTruthy();
+  });
+
+  it("evaluates detailed prompts with passing similarity score", async () => {
+    const res = await evaluatePrompt("a cozy orange cat sleeping under warm sunset light in watercolor style");
+    expect(res.status).toBe("passed");
+    expect(res.similarity_score).toBeGreaterThanOrEqual(0.85);
   });
 });

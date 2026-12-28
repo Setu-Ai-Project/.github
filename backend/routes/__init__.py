@@ -10,6 +10,8 @@ from routes.challenge import router as challenge_router
 from routes.submissions import router as submission_router
 from routes.me import router as me_router
 from routes.ai import router as ai_router
+from routes.ai_evaluate import router as ai_evaluate_router
+from routes.doubts import router as doubts_router
 
 __all__ = [
     "user_router",
@@ -24,4 +26,6 @@ __all__ = [
     "submission_router",
     "me_router",
     "ai_router",
+    "ai_evaluate_router",
+    "doubts_router",
 ]

@@ -8,10 +8,18 @@ from sqlmodel import Session, create_engine
 env_path = Path(__file__).resolve().parent / ".env"
 load_dotenv(dotenv_path=env_path)
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql://postgres:YOUR_PASSWORD_HERE@localhost:5432/neuroteach_db",
-)
+_raw_db_url = (os.getenv("DATABASE_URL") or "").strip()
+
+if not _raw_db_url or "YOUR_PASSWORD_HERE" in _raw_db_url:
+    # Graceful serverless/local fallback so testing works immediately without Postgres
+    if os.getenv("VERCEL"):
+        DATABASE_URL = "sqlite:////tmp/setuai.db"
+    else:
+        local_db = Path(__file__).resolve().parent / "setuai_local.db"
+        DATABASE_URL = f"sqlite:///{local_db.as_posix()}"
+else:
+    DATABASE_URL = _raw_db_url
+
 if DATABASE_URL.startswith("postgresql://"):
     DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
 
