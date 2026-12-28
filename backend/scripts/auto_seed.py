@@ -1,6 +1,7 @@
 """Idempotent auto-seed helper for empty databases (e.g. fresh local or Vercel /tmp SQLite)."""
 
 import logging
+from typing import Any, cast
 from sqlmodel import Session, select
 
 from models.bug_trigger import BugTrigger
@@ -21,27 +22,53 @@ def seed_if_empty(session: Session) -> None:
     if existing_module is not None:
         return
 
-    for entry in MODULES:
-        module = Module(**entry["module"])
+    for raw_entry in MODULES:
+        entry = cast(dict[str, Any], raw_entry)
+        mod_data = cast(dict[str, Any], entry["module"])
+        module = Module(
+            title=str(mod_data["title"]),
+            description=str(mod_data["description"]),
+            order=int(mod_data["order"]),
+        )
         session.add(module)
         session.commit()
         session.refresh(module)
 
+        if module.id is None:
+            continue
+
         first_sub_module = None
-        for sub_data in entry.get("sub_modules", []):
-            sm = SubModule(module_id=module.id, **sub_data)
+        for sub_data in cast(list[dict[str, Any]], entry.get("sub_modules", [])):
+            sm = SubModule(
+                module_id=module.id,
+                title=str(sub_data["title"]),
+                description=str(sub_data["description"]),
+                order=int(sub_data["order"]),
+            )
             session.add(sm)
             session.commit()
             session.refresh(sm)
             if first_sub_module is None:
                 first_sub_module = sm
 
-        for bf in entry.get("byte_facts", []):
-            session.add(ByteFact(module_id=module.id, **bf))
-        for st in entry.get("spark_terms", []):
-            session.add(SparkTerm(module_id=module.id, **st))
-        for bt in entry.get("bug_triggers", []):
-            session.add(BugTrigger(module_id=module.id, **bt))
+        for bf in cast(list[dict[str, Any]], entry.get("byte_facts", [])):
+            session.add(ByteFact(module_id=module.id, fact=str(bf["fact"])))
+        for st in cast(list[dict[str, Any]], entry.get("spark_terms", [])):
+            session.add(
+                SparkTerm(
+                    module_id=module.id,
+                    term=str(st["term"]),
+                    definition=str(st["definition"]),
+                )
+            )
+        for bt in cast(list[dict[str, Any]], entry.get("bug_triggers", [])):
+            session.add(
+                BugTrigger(
+                    module_id=module.id,
+                    trigger_phrase=str(bt["trigger_phrase"]),
+                    warning_message=str(bt["warning_message"]),
+                )
+            )
 
         if first_sub_module is not None and first_sub_module.id is not None:
             session.add(
